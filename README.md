@@ -1,9 +1,10 @@
 # Restaurant App: Android APKs (testing builds)
 
-There are two APKs:
+There are three APKs:
 
 | File | Data | Needs |
 |------|------|-------|
+| **[RestaurantApp-Payments.apk](https://github.com/Waqasjan76/Restaurant-App-/raw/apk/RestaurantApp-Payments.apk)** (latest, version 1.1.0) | Online backend, with a manual payment screen | Internet connection. The payment account numbers are placeholders, so do not send real money |
 | [RestaurantApp-Database.apk](https://github.com/Waqasjan76/Restaurant-App-/raw/apk/RestaurantApp-Database.apk) | MongoDB backend (Assignment 2, latest `main`) | The test backend must be running on the developer PC with its tunnel open |
 | [RestaurantApp.apk](https://github.com/Waqasjan76/Restaurant-App-/raw/apk/RestaurantApp.apk) | Offline demo data on the phone (Assignment 1) | Nothing |
 
