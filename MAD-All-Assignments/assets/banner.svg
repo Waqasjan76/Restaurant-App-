@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Waqas Jan, Mobile Application Development, Assignment Portfolio">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2a43"/><stop offset="1" stop-color="#1f6f8b"/></linearGradient></defs>
+  <rect width="1200" height="300" rx="18" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="4">
+    <rect x="930" y="50" width="110" height="205" rx="18"/><rect x="1060" y="80" width="95" height="175" rx="16"/>
+    <path d="M948 95h74M948 120h74M948 145h48M1076 120h62M1076 143h62M1076 166h38"/>
+  </g>
+  <rect x="948" y="195" width="74" height="26" rx="8" fill="#ffb347"/><rect x="1076" y="205" width="62" height="24" rx="8" fill="#ffb347"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="60" y="118" font-size="62" font-weight="700">Waqas Jan</text>
+    <text x="60" y="172" font-size="32">Mobile Application Development</text>
+    <text x="60" y="222" font-size="22" fill="#cfe6ee">Assignment Portfolio  ·  Fall 2026  ·  Abasyn University Islamabad Campus</text>
+  </g>
+</svg>
