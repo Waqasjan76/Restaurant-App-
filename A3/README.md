@@ -5,7 +5,7 @@ Mobile Application Development, Fall 2026 · Abasyn University Islamabad Campus 
 **Group project by:** Roman Uddin and Waqas Jan  
 **Business:** Royal Dir Restaurant, Timergara, Lower Dir
 
-### [Download the Android APK](https://github.com/Waqasjan76/Restaurant-App-/raw/apk/Royal_Dir_Restaurant.apk) (60 MB, version 1.1)
+### [Download the Android APK](https://github.com/Waqasjan76/Restaurant-App-/raw/apk/Royal_Dir_Restaurant.apk) (60 MB, version 1.2)
 
 <p>
   <img src="screenshots/1-login.png" width="23%" alt="Log in">
@@ -22,12 +22,39 @@ Mobile Application Development, Fall 2026 · Abasyn University Islamabad Campus 
 
 ## What the app does
 
-- Lets customers sign up, log in, use a demo account or continue as a guest
+- Lets customers sign up, log in, use a sample account or continue as a guest
 - Books a table from the home page: day, time, guests and seating, with a booking number
 - Shows the menu with search, categories, cooking time and spice level
 - Takes dine-in, takeaway and delivery orders, and applies discount codes
 - Keeps orders, bookings, favourites and reward points for each account
 - Gives the restaurant's contact details, with call and WhatsApp buttons
+- Sends orders and bookings to a Firebase database over HTTPS
+
+## HTTPS security
+
+<p>
+  <img src="screenshots/11-home-https.png" width="23%" alt="HTTPS Security button on the home page">
+  <img src="screenshots/9-https-on.png" width="23%" alt="HTTPS on: encrypted, decrypted and saved in Firebase">
+  <img src="screenshots/10-https-off.png" width="23%" alt="HTTPS off: plain text, and Android blocks the connection">
+</p>
+
+Open **Home → HTTPS Security** in the app and use the switch:
+
+| Switch | What happens |
+|--------|--------------|
+| **HTTPS ON** | The message is shown encrypted, the **Decrypt** button opens it again, and the app saves it in Firebase over HTTPS |
+| **HTTPS OFF** | The message is shown as plain text. The app then tries a plain HTTP connection, and Android blocks it |
+
+The encrypted text on the screen is a simulation made with real AES-256-GCM. The connection to Firebase is real HTTPS (TLS).
+
+Where to find it in the code:
+
+- [`source/src/config/firebase.js`](source/src/config/firebase.js): the `https://` address of the database
+- [`source/src/api/cloud.js`](source/src/api/cloud.js): sends orders, bookings and messages over HTTPS
+- [`source/src/api/aes.js`](source/src/api/aes.js): encrypt and decrypt
+- [`source/src/screens/SecurityScreen.js`](source/src/screens/SecurityScreen.js): the HTTPS Security screen
+- [`source/android-https/network_security_config.xml`](source/android-https/network_security_config.xml): blocks plain HTTP in the whole app
+- [`source/firebase-rules.json`](source/firebase-rules.json): the app can only add new records, not read, change or delete them
 
 ## Install
 
@@ -35,6 +62,6 @@ Mobile Application Development, Fall 2026 · Abasyn University Islamabad Campus 
 2. Tap the file. If Android asks, allow **Install unknown apps**.
 3. Open **Royal Dir Restaurant**.
 
-The APK runs with built-in demo data, so no server is needed. Accounts, orders and bookings are saved only on the phone, and the restaurant does not receive them.
+The menu is built into the app. Accounts and passwords stay on the phone. Orders and bookings are saved on the phone, and a copy goes to the project's Firebase database, with the phone number partly hidden. The restaurant does not receive them, so please use sample names and numbers.
 
-> This is a student demo made for a class assignment. It is not an official app of the restaurant and is not on any app store. All dish pictures are drawings, not photos.
+> This is a student project made for a class assignment. It is not an official app of the restaurant and is not on any app store. All dish pictures are drawings, not photos.
