@@ -18,6 +18,45 @@ const Box = ({ children, color = C.ink, bg = C.bg, code }) => (
   <View style={[s.box, { backgroundColor: bg }]}><T selectable style={[s.boxText, { color }, code && s.code]}>{children}</T></View>
 );
 
+const STEPS = {
+  dns: 'Find the server’s IP address', connect: 'Connect to the server (TCP)', tls: 'TLS handshake, keys agreed',
+  sent: 'Encrypted message sent', reply: 'Encrypted reply received'
+};
+const End = ({ icon, label, ip, port }) => (
+  <View style={s.end}>
+    <Icon name={icon} size={22} color={C.brand} />
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <T style={s.endLabel}>{label}</T>
+      <T selectable style={s.ip}>{ip}</T>
+      <T style={s.endLabel}>Port {port}</T>
+    </View>
+  </View>
+);
+
+// The real connection of the last message, in the same words that Wireshark uses.
+function Details({ info }) {
+  const v6 = info.remoteIp.includes(':');
+  const rows = [['Security', info.tls?.replace('TLSv', 'TLS ')], ['Cipher', info.cipher], ['Server certificate', info.certName], ['Checked by', info.certIssuer]];
+  return (
+    <Card>
+      <T style={s.h}>Connection details</T>
+      <View style={{ marginTop: 10 }}>
+        <End icon="phone-portrait-outline" label="Source: this phone" ip={info.localIp} port={info.localPort} />
+        <View style={s.arrow}><Icon name="arrow-down" size={18} color={C.green} /><T style={s.arrowText}>Encrypted</T></View>
+        <End icon="server-outline" label="Destination: Firebase server" ip={info.remoteIp} port={`${info.remotePort} (HTTPS)`} />
+      </View>
+      {rows.filter((r) => r[1]).map(([k, v]) => <View key={k} style={s.kv}><T style={s.k}>{k}</T><T selectable style={s.v}>{v}</T></View>)}
+      <T style={[s.stepTitle, { marginTop: 16 }]}>Steps</T>
+      {info.steps.map((x) => (
+        <View key={x.name} style={s.time}><Icon name="checkmark-circle" size={17} color={C.green} /><T style={s.timeText}>{STEPS[x.name]}</T><T style={s.ms}>{x.ms} ms</T></View>
+      ))}
+      <T style={[s.stepTitle, { marginTop: 16 }]}>Find it in Wireshark</T>
+      <Box code>{`${v6 ? 'ipv6' : 'ip'}.addr == ${info.remoteIp} && tcp.port == ${info.localPort}`}</Box>
+      <T style={s.note}>Type this in the Wireshark filter box to see the same connection.</T>
+    </Card>
+  );
+}
+
 // Turns the raw answer of the phone and the server into one clear line.
 function explain(on, r) {
   if (on) {
@@ -53,8 +92,12 @@ export default function SecurityScreen({ onBack }) {
       const secret = on ? await encrypt(message) : null;
       if (id !== run.current) return;
       setView({ on, message, secret });
-      const result = cloudReady ? explain(on, await (on ? sendSecureMessage(message) : tryPlainHttp())) : null;
-      if (id === run.current) setView({ on, message, secret, result });
+      let result = null;
+      if (cloudReady) {
+        const answer = await (on ? sendSecureMessage(message) : tryPlainHttp());
+        result = { main: explain(on, answer), info: answer.info };
+      }
+      if (id === run.current) setView({ on, message, secret, result: result?.main, info: result?.info });
     } catch (e) {
       if (id === run.current) setError(e.message);
     } finally { if (id === run.current) setBusy(false); }
@@ -114,12 +157,14 @@ export default function SecurityScreen({ onBack }) {
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <T style={s.stepTitle}>{view.result.title}</T>
                       <T selectable style={s.body}>{view.result.text}</T>
-                      {!on && view.result.good ? <T style={s.body}>Your message was not sent.</T> : null}
+                      {!on && view.result.good ? <T style={s.body}>Your message was not sent, so Wireshark cannot show it.</T> : null}
                     </View>
                   </View>
                 )}
           </Card>
         ) : null}
+
+        {view?.info ? <Details info={view.info} /> : null}
 
         <Card>
           <T style={s.h}>HTTP and HTTPS</T>
@@ -151,5 +196,16 @@ const s = StyleSheet.create({
   realHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   wait: { flexDirection: 'row', gap: 11, alignItems: 'flex-start' },
   body: { color: C.sub, fontSize: 13, lineHeight: 19 },
+  end: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.bg, borderRadius: 14, padding: 12 },
+  endLabel: { color: C.sub, fontSize: 12.5, lineHeight: 18 },
+  ip: { fontFamily: F.bold, fontSize: 17, lineHeight: 25 },
+  arrow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 7 },
+  arrowText: { color: C.green, fontFamily: F.semi, fontSize: 12.5 },
+  kv: { marginTop: 11 },
+  k: { color: C.sub, fontSize: 12.5, lineHeight: 18 },
+  v: { fontFamily: F.semi, fontSize: 13.5, lineHeight: 20 },
+  time: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 8 },
+  timeText: { flex: 1, fontSize: 13, lineHeight: 19 },
+  ms: { fontFamily: F.semi, fontSize: 12.5, color: C.sub },
   fact: { flexDirection: 'row', gap: 12, marginTop: 13 }
 });

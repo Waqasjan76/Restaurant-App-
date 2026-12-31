@@ -5,7 +5,7 @@ Mobile Application Development, Fall 2026 · Abasyn University Islamabad Campus 
 **Group project by:** Roman Uddin and Waqas Jan  
 **Business:** Royal Dir Restaurant, Timergara, Lower Dir
 
-### [Download the Android APK](https://github.com/Waqasjan76/Restaurant-App-/raw/apk/Royal_Dir_Restaurant.apk) (60 MB, version 1.2)
+### [Download the Android APK](https://github.com/Waqasjan76/Restaurant-App-/raw/apk/Royal_Dir_Restaurant.apk) (60 MB, version 1.3)
 
 <p>
   <img src="screenshots/1-login.png" width="23%" alt="Log in">
@@ -36,6 +36,7 @@ Mobile Application Development, Fall 2026 · Abasyn University Islamabad Campus 
   <img src="screenshots/11-home-https.png" width="23%" alt="HTTPS Security button on the home page">
   <img src="screenshots/9-https-on.png" width="23%" alt="HTTPS on: encrypted, decrypted and saved in Firebase">
   <img src="screenshots/10-https-off.png" width="23%" alt="HTTPS off: plain text, and Android blocks the connection">
+  <img src="screenshots/12-connection-details.png" width="23%" alt="Connection details: server IP address, TLS version, certificate and Wireshark filter">
 </p>
 
 Open **Home → HTTPS Security** in the app and use the switch:
@@ -47,10 +48,24 @@ Open **Home → HTTPS Security** in the app and use the switch:
 
 The encrypted text on the screen is a simulation made with real AES-256-GCM. The connection to Firebase is real HTTPS (TLS).
 
-Where to find it in the code:
+### Connection details and Wireshark
+
+After **Encrypt and send**, the app shows the real connection it used: the phone's IP address and port, the server's IP address and port 443, the TLS version, the cipher, the server certificate and the time of each step.
+
+To see the same connection in Wireshark:
+
+1. Turn on **Mobile hotspot** on the laptop, connect the phone to it and turn off mobile data.
+2. Start Wireshark on the hotspot connection.
+3. In the app, choose **HTTPS ON** and tap **Encrypt and send**.
+4. Type the filter shown in the app into Wireshark, for example `ip.addr == 35.201.97.85 && tcp.port == 55056`.
+
+The source and destination addresses should match the app, and the message appears only as encrypted **Application Data**. The port changes with every message and the server address can change too, so use the newest filter.
+
+### Where to find it in the code
 
 - [`source/src/config/firebase.js`](source/src/config/firebase.js): the `https://` address of the database
 - [`source/src/api/cloud.js`](source/src/api/cloud.js): sends orders, bookings and messages over HTTPS
+- [`ConnectionInfoModule.kt`](source/modules/connection-info/android/src/main/java/expo/modules/connectioninfo/ConnectionInfoModule.kt): reads the IP addresses and TLS details of the connection
 - [`source/src/api/aes.js`](source/src/api/aes.js): encrypt and decrypt
 - [`source/src/screens/SecurityScreen.js`](source/src/screens/SecurityScreen.js): the HTTPS Security screen
 - [`source/android-https/network_security_config.xml`](source/android-https/network_security_config.xml): blocks plain HTTP in the whole app

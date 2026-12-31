@@ -3,7 +3,11 @@
 // If there is no internet, the record waits on the phone and is sent the next time.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
+import { requireOptionalNativeModule } from 'expo';
 import { DATABASE_URL } from '../config/firebase';
+
+// Small Android part in modules/connection-info. It reports the IP addresses and TLS details of a request.
+const ConnectionInfo = requireOptionalNativeModule('ConnectionInfo');
 
 const OUTBOX_KEY = 'royal-dir-outbox-v1';
 const TIMEOUT = 15000;
@@ -71,6 +75,13 @@ export const sendBooking = (r) => queue('bookings', {
 });
 
 // Used by the HTTPS Security page.
-export const sendSecureMessage = (text) => { const r = newRecord('messages', { text }); return put(r.kind, r.id, r.data); };
+export async function sendSecureMessage(text) {
+  const r = newRecord('messages', { text });
+  if (!ConnectionInfo) return put(r.kind, r.id, r.data);
+  const url = `${DATABASE_URL}/${r.kind}/${r.id}.json?print=silent`;
+  const started = Date.now();
+  const info = await ConnectionInfo.send('PUT', url, JSON.stringify(r.data));
+  return { url, ms: Date.now() - started, status: info.status, ok: info.status >= 200 && info.status < 300, reason: info.reason, info: info.remoteIp ? info : null };
+}
 // Carries no message: it only shows whether the phone allows a plain http:// connection.
 export const tryPlainHttp = () => request('GET', `http://${cloudHost}/`);
